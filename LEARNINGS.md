@@ -19,3 +19,11 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **process.exit(code)**: stops Node immediately. `0` = success, `1` = failure. Deploy tools use the code to know the app failed to start.
 - **One place reads process.env**: other files import `env` from config/env.js. Values are cleaned up (PORT is a number) and the object is frozen so nothing can change it.
 - **Number("abc") is NaN**: use `Number.isInteger()` to catch both NaN and decimals.
+
+## STEP 3
+
+- **Consistent response shape**: every success is `new ApiResponse(statusCode, data, message)`; every failure is `throw new ApiError(statusCode, message, errors)`. The frontend only checks `success`.
+- **extends Error + super(message)**: gives ApiError a message and a stack trace. `super()` must be called before using `this`.
+- **instanceof ApiError**: tells "error we threw on purpose (safe to show)" apart from "unexpected bug (hide details, log it)".
+- **res.status() vs statusCode in body**: res.status() sets the real HTTP status; the body field is just a copy for the client. They must match.
+- **Express default error handler**: returns HTML with a stack trace. Not OK for an API, which is why we need our own errorHandler.

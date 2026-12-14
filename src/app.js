@@ -1,6 +1,7 @@
 import express from "express";
 import { ApiResponse } from "./utils/ApiResponse.js";
-import { ApiError } from "./utils/ApiError.js";
+import { notFound } from "./middlewares/notFound.middleware.js";
+import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 
 const app = express();
 
@@ -12,9 +13,7 @@ app.get("/api/v1/healthcheck", (req, res) => {
     .json(new ApiResponse(200, { status: "healthy" }, "Server is running"));
 });
 
-// TEMPORARY: to see what happens when we throw. Delete after testing.
-app.get("/api/v1/test-error", () => {
-  throw new ApiError(404, "This is a test error");
-});
+app.use(notFound);
+app.use(errorHandler);
 
 export { app };
