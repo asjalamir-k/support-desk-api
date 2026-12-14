@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# env files (secrets!) — commit .env.example instead
+.env
+.env.*
+!.env.example
+
+# logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# build / coverage (later phases)
+dist/
+coverage/
