@@ -3,3 +3,19 @@
 One short note per concept or bug: what it is, why it matters, and what tripped me up.
 
 ## Phase 0 — Setup
+
+- **app.js vs index.js**: app.js builds the app (middlewares, routes) and exports it. index.js starts it with `app.listen()`. Keeping them separate lets tests import the app without opening a real port.
+- **ESM import order**: all `import`s in a file run first, top to bottom, and only then does the file's own code run. Each imported module runs its top-level code when it's imported.
+- **dotenv/config first**: `import "dotenv/config"` must be the first import, so `.env` is loaded before any _other module_ reads `process.env` while it's being imported (e.g. `config/env.js`). The code inside index.js itself always runs after all imports, so moving the import down doesn't break `const PORT = process.env.PORT` in index.js. It breaks the modules imported before dotenv.
+  - Experiment: put `console.log(process.env.PORT)` at the top of app.js and import app.js before dotenv. It logs `undefined`, while index.js still logs 8000.
+- **express.json()**: a middleware that parses a JSON request body into `req.body`. Without it, `req.body` is `undefined`. It must come before the routes, because Express runs middlewares and routes top to bottom.
+- **Env values are strings**: `process.env.PORT` is `"8000"`, not `8000`. Convert with `Number()` when you need a number.
+- **Reading Node errors**: the first line gives the error type and message. The first `at file:///...` line pointing to my own file gives file:line:column. Ignore the `node:internal` lines.
+- **ESM imports need the `.js` extension**: write `"./app.js"`, not `"./app"`.
+
+## STEP 2
+
+- **Fail fast (config/env.js)**: check all required env vars once at startup; if any are missing or invalid, print every error and `process.exit(1)`. A crash at startup is obvious; a crash on the first real request is not.
+- **process.exit(code)**: stops Node immediately. `0` = success, `1` = failure. Deploy tools use the code to know the app failed to start.
+- **One place reads process.env**: other files import `env` from config/env.js. Values are cleaned up (PORT is a number) and the object is frozen so nothing can change it.
+- **Number("abc") is NaN**: use `Number.isInteger()` to catch both NaN and decimals.

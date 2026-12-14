@@ -1,12 +1,14 @@
 # Support Desk API — Project Context
 
 ## Who I am and why this project exists
+
 I'm Asjal, an Associate Software Engineer (first week at KoderLabs). This is a **learning project**:
 my goal is to deeply understand the full lifecycle of a web app — authentication, authorization (RBAC),
 JWTs (access + refresh), API request lifecycle, pagination, versioning, PUT vs PATCH — well enough to
 build and debug it on my own.
 
 ## How you (Claude) should help me — IMPORTANT
+
 - **Do NOT write core logic for me unless I explicitly ask.** Core logic = middlewares, controllers,
   services, auth, RBAC, SQL queries, validation.
 - You MAY generate boilerplate/config when asked: config files, `.gitignore`, folder scaffolding,
@@ -18,7 +20,9 @@ build and debug it on my own.
 - Flag anything that would be a security issue or would fail in production.
 
 ## The app: Support Ticket System
+
 Roles:
+
 - **customer** — signs up themselves; creates tickets; sees/edits only THEIR OWN tickets; comments on them.
 - **agent** — created by admin; sees tickets assigned to them; updates status; comments.
 - **admin** — sees everything; manages users and roles; assigns tickets to agents.
@@ -26,6 +30,7 @@ Roles:
 Core resources: `users`, `tickets`, `comments` (nested: `/tickets/:id/comments`), `refresh_tokens`.
 
 Learning goals mapped to features:
+
 - Signup/login → bcrypt password hashing, 409 on duplicate email
 - JWT → short-lived access token + long-lived refresh token, rotation, logout revokes refresh token
 - RBAC → role checks (`authorize("admin")`) AND ownership checks (is this the user's ticket?)
@@ -34,6 +39,7 @@ Learning goals mapped to features:
 - Versioning → `/api/v1/...` first; later `/api/v2/tickets` with a different response shape, v1 must keep working
 
 ## Tech stack
+
 - Node.js (ESM, `"type": "module"`), **Express 5**
 - PostgreSQL with the plain `pg` driver (raw SQL first; maybe Prisma later for comparison)
 - bcrypt, jsonwebtoken, cors, cookie-parser, morgan, dotenv
@@ -42,6 +48,7 @@ Learning goals mapped to features:
 - Testing (later): Jest + Supertest; Postman/Bruno for manual testing
 
 ## Folder structure
+
 ```
 src/
   index.js          # entry: `import "dotenv/config"` FIRST, then start server
@@ -58,6 +65,7 @@ src/
 ```
 
 ## Coding standards (enforce these in reviews)
+
 - **Express 5 forwards async errors automatically → no `asyncHandler` wrapper.**
 - All errors are thrown as `ApiError(statusCode, message, errors)`; never `res.status(500).send(...)` ad hoc.
 - All success responses use `new ApiResponse(statusCode, data, message)`.
@@ -76,7 +84,8 @@ src/
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `refactor:`, `docs:`, `test:`.
 
 ## Roadmap (current phase marked)
-- [ ] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck  ← in progress
+
+- [ ] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck ← in progress
 - [ ] Phase 2 — PostgreSQL connection, `users` table, signup with validation
 - [ ] Phase 3 — login, JWT access token, `verifyJWT` middleware
 - [ ] Phase 4 — refresh tokens (stored hashed in DB), rotation, logout
@@ -88,5 +97,6 @@ src/
 - [ ] Phase 10 — rate limiting, Swagger docs, tests
 
 ## Notes
+
 - I keep `LEARNINGS.md` in the repo — one short note per concept/bug. Remind me to update it.
 - Ignore Docker, Kubernetes and CI for now.
