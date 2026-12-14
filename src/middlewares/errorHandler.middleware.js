@@ -17,6 +17,9 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.type === "entity.parse.failed") {
     statusCode = 400;
     message = "Invalid JSON in request body";
+  } else if (err.type === "entity.too.large") {
+    statusCode = 413;
+    message = "Request body too large";
   }
 
   if (statusCode >= 500) {

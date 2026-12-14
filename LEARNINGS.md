@@ -27,3 +27,14 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **instanceof ApiError**: tells "error we threw on purpose (safe to show)" apart from "unexpected bug (hide details, log it)".
 - **res.status() vs statusCode in body**: res.status() sets the real HTTP status; the body field is just a copy for the client. They must match.
 - **Express default error handler**: returns HTML with a stack trace. Not OK for an API, which is why we need our own errorHandler.
+
+## STEP 4
+
+- **Request pipeline**: Express runs app.use() and routes top to bottom. First one to send a response wins. notFound goes after all routes; errorHandler is last.
+- **next**: next() = continue; next(err) or throw = jump to the error handler.
+- **Error handler needs 4 params**: Express tells it apart from normal middleware only by counting params (err, req, res, next).
+- **Express 5 catches async errors**: errors thrown in async routes go to the error handler automatically, so no asyncHandler wrapper.
+- **Hide 5xx details**: log the full error on the server, send only "Internal Server Error" to the client. Raw errors can leak secrets, SQL, file paths.
+- **Stack trace only in development**: it reveals code structure.
+- **Safe defaults**: start with 500 and only trust what you recognize (ApiError, JSON parse error).
+- **Invalid JSON = 400**: express.json() throws type "entity.parse.failed"; it's the client's fault, not a 500.
