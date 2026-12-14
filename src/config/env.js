@@ -9,10 +9,7 @@ for (const name of requiredVars) {
   }
 }
 
-if (
-  process.env.NODE_ENV &&
-  !allowedNodeEnvs.includes(process.env.NODE_ENV)
-) {
+if (process.env.NODE_ENV && !allowedNodeEnvs.includes(process.env.NODE_ENV)) {
   errors.push(`NODE_ENV must be one of: ${allowedNodeEnvs.join(", ")}`);
 }
 
