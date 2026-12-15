@@ -1,4 +1,4 @@
-const requiredVars = ["NODE_ENV", "PORT", "CORS_ORIGIN"];
+const requiredVars = ["NODE_ENV", "PORT", "CORS_ORIGIN", "DATABASE_URL"];
 const allowedNodeEnvs = ["development", "production", "test"];
 
 const errors = [];
@@ -31,6 +31,7 @@ const env = Object.freeze({
   isDevelopment: process.env.NODE_ENV === "development",
   port,
   corsOrigin: process.env.CORS_ORIGIN,
+  databaseUrl: process.env.DATABASE_URL,
 });
 
 export { env };

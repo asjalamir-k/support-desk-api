@@ -59,3 +59,14 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **Pass, don't call**: .get(healthcheck), not .get(healthcheck()). Express calls it later.
 - **router.route("/path")**: chain .get().put().delete() on one path without repeating it.
 - **Times in APIs**: send ISO 8601 UTC (toISOString), let the client convert.
+
+## Phase 1 — PostgreSQL + users + signup
+
+- **Least privilege**: the app logs in as its own role (support_desk_app) that owns only its database, never as the postgres superuser.
+- **Connection pool**: reuses a few open connections instead of opening one per request (slow). One pool for the whole app; pool.query borrows and returns a connection automatically.
+- **connectionTimeoutMillis**: fail after N ms instead of hanging forever when the DB is down.
+- **pool.on("error")**: an "error" event with no listener crashes Node. Always listen on the pool.
+- **Connection string**: postgres://user:password@host:port/db. Special characters in the password (@ : / #) break it.
+- **Top-level await**: ESM allows await outside functions. index.js waits for the DB before app.listen().
+- **ECONNREFUSED**: nothing is listening on that host:port (service down or wrong port).
+- **try/catch rule**: catch only what you can handle. Catching a DB connection failure at startup to exit cleanly is fine; wrapping controllers to hide errors is not.
