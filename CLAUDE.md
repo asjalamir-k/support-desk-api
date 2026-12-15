@@ -44,7 +44,7 @@ Learning goals mapped to features:
 - PostgreSQL with the plain `pg` driver (raw SQL first; maybe Prisma later for comparison)
 - bcrypt, jsonwebtoken, cors, cookie-parser, morgan, dotenv
 - Dev: nodemon, ESLint (flat config) + Prettier (eslint-config-prettier)
-- Frontend (Phase 9): React + Vite, plain `fetch`
+- Frontend (Phase 8): React + Vite, plain `fetch`
 - Testing (later): Jest + Supertest; Postman/Bruno for manual testing
 
 ## Folder structure
@@ -85,16 +85,16 @@ src/
 
 ## Roadmap (current phase marked)
 
-- [ ] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck ← in progress
-- [ ] Phase 2 — PostgreSQL connection, `users` table, signup with validation
-- [ ] Phase 3 — login, JWT access token, `verifyJWT` middleware
-- [ ] Phase 4 — refresh tokens (stored hashed in DB), rotation, logout
-- [ ] Phase 5 — RBAC: `authorize(...roles)` + ownership checks
-- [ ] Phase 6 — tickets CRUD, PUT vs PATCH, comments
-- [ ] Phase 7 — pagination, filtering, sorting
-- [ ] Phase 8 — `/api/v2` versioning
-- [ ] Phase 9 — React frontend (protected routes, refresh-on-401)
-- [ ] Phase 10 — rate limiting, Swagger docs, tests
+- [x] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck
+- [ ] Phase 1 — PostgreSQL connection, `users` table, signup with validation ← in progress
+- [ ] Phase 2 — login, JWT access token, `verifyJWT` middleware
+- [ ] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
+- [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks
+- [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments
+- [ ] Phase 6 — pagination, filtering, sorting
+- [ ] Phase 7 — `/api/v2` versioning
+- [ ] Phase 8 — React frontend (protected routes, refresh-on-401)
+- [ ] Phase 9 — rate limiting, Swagger docs, tests
 
 ## Notes
 
