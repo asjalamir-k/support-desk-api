@@ -38,3 +38,24 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **Stack trace only in development**: it reveals code structure.
 - **Safe defaults**: start with 500 and only trust what you recognize (ApiError, JSON parse error).
 - **Invalid JSON = 400**: express.json() throws type "entity.parse.failed"; it's the client's fault, not a 500.
+
+## STEP 5
+
+- **morgan**: logs every request (method, path, status, time). "dev" format locally, "combined" in production. Put it first so it logs everything.
+- **Origin** = protocol + domain + port. localhost:5173 and localhost:8000 are different origins.
+- **Same-origin policy**: browsers block JS from reading responses from another origin, to protect users (e.g. evil.com reading your bank API with your cookies).
+- **CORS**: the API tells the browser which origins may read its responses (Access-Control-Allow-Origin). Enforced ONLY by browsers. Postman/curl ignore it. It is NOT API security; auth and RBAC are.
+- **credentials: true**: lets the browser send cookies cross-origin (needed for the refresh token). Cannot be combined with origin "*".
+- **Preflight**: browser sends OPTIONS first for PATCH/PUT/DELETE or JSON bodies. cors() answers it, so it must come before routes.
+- **cookie-parser**: turns the raw "Cookie" header into the req.cookies object.
+- **Body limit**: express.json({ limit: "16kb" }); too big → "entity.too.large" → 413, not 500.
+- **x-powered-by**: disable it so the API doesn't advertise it runs Express.
+
+## STEP 6
+
+- **Layers**: app.js (wiring) → routes (URL + method → controller) → controllers (req/res, call service, send ApiResponse) → services (business logic + SQL, no req/res).
+- **Why services don't touch req/res**: reusable (API, scripts, tests) and testable without faking HTTP.
+- **Router**: a mini app for a group of routes. app.use("/api/v1/x", router) mounts it; paths inside are relative ("/" = /api/v1/x).
+- **Pass, don't call**: .get(healthcheck), not .get(healthcheck()). Express calls it later.
+- **router.route("/path")**: chain .get().put().delete() on one path without repeating it.
+- **Times in APIs**: send ISO 8601 UTC (toISOString), let the client convert.
