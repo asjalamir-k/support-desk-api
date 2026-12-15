@@ -83,3 +83,20 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **NOT NULL allows ''**: add a CHECK to block blank strings.
 - **PG error codes**: 23505 unique_violation, 23502 not_null_violation, 23514 check_violation.
 - **snake_case in SQL, camelCase in JS**: convert with AS "camelCase" in SELECTs.
+
+### Step 3 — Signup
+
+- **bcrypt cost factor**: each +1 doubles the time. Cost 12 ≈ 0.25s per hash: fine for one login, brutal for attackers trying billions.
+- **Salt**: random per password, stored inside the hash ($2b$12$<salt><hash>). Same password → different hash; defeats rainbow tables.
+- **bcrypt 72-byte limit**: bytes after 72 are silently ignored → reject longer passwords. Count bytes (Buffer.byteLength), not characters.
+- **hash() not hashSync()**: Node runs JS on one thread; sync hashing freezes every request.
+- **Validate: missing vs empty vs wrong type**: check type BEFORE calling .trim() or it crashes.
+- **Normalize input**: trim names, trim + lowercase emails. Never alter passwords.
+- **Mass assignment**: never insert req.body as-is. Validator returns a new object with only allowed fields; role comes from the DB default.
+- **400 vs 422**: 400 = can't read it (bad JSON); 422 = readable but values invalid.
+- **Insert and catch 23505 → 409**: one query and no race condition (vs SELECT-then-INSERT). Re-throw everything else.
+- **Parameterized SQL ($1, $2)**: values are sent separately from the SQL, so they can never run as code. Never build SQL with template strings.
+- **RETURNING**: get the inserted row back without a second SELECT. Never select password_hash, so it can't leak.
+- **Middleware factory / closure**: validate(validator) returns a middleware that remembers which validator to use.
+- **Forgetting next()**: the request hangs forever.
+- **201 Created**: for a POST that creates something.

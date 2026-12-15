@@ -6,6 +6,7 @@ import { env } from "./config/env.js";
 import { notFound } from "./middlewares/notFound.middleware.js";
 import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 import { healthcheckRouter } from "./routes/healthcheck.routes.js";
+import { authRouter } from "./routes/auth.routes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(express.json({ limit: "16kb" }));
 app.use(cookieParser());
 
 app.use("/api/v1/healthcheck", healthcheckRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use(notFound);
 app.use(errorHandler);
