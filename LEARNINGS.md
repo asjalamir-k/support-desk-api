@@ -70,3 +70,16 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **Top-level await**: ESM allows await outside functions. index.js waits for the DB before app.listen().
 - **ECONNREFUSED**: nothing is listening on that host:port (service down or wrong port).
 - **try/catch rule**: catch only what you can handle. Catching a DB connection failure at startup to exit cleanly is fine; wrapping controllers to hide errors is not.
+
+## STEP 2
+
+- **pg error message can be empty**: ECONNREFUSED errors have an empty err.message; the useful bit is err.code.
+- **Migrations**: numbered SQL files in git (001_, 002_...) that change the DB structure. Run once, in order. Never change structure by clicking in pgAdmin.
+- **DB constraints vs Node validation**: Node gives friendly messages; DB constraints (NOT NULL, UNIQUE, CHECK) guarantee correctness, even against race conditions (two signups at the same moment).
+- **Never store passwords**: store a one-way bcrypt hash in password_hash. Can't be reversed; login compares hashes.
+- **UUID v7 ids**: not guessable like 1,2,3, and time-ordered so indexes stay fast. uuidv7() is built into PostgreSQL 18+.
+- **TIMESTAMPTZ, not TIMESTAMP**: always store time with time zone.
+- **UNIQUE is case-sensitive**: force lowercase emails (CHECK email = LOWER(email)) or "A@x.com" and "a@x.com" both register.
+- **NOT NULL allows ''**: add a CHECK to block blank strings.
+- **PG error codes**: 23505 unique_violation, 23502 not_null_violation, 23514 check_violation.
+- **snake_case in SQL, camelCase in JS**: convert with AS "camelCase" in SELECTs.
