@@ -86,8 +86,8 @@ src/
 ## Roadmap (current phase marked)
 
 - [x] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck
-- [ ] Phase 1 — PostgreSQL connection, `users` table, signup with validation ← in progress
-- [ ] Phase 2 — login, JWT access token, `verifyJWT` middleware
+- [x] Phase 1 — PostgreSQL connection, `users` table, signup with validation
+- [ ] Phase 2 — login, JWT access token, `verifyJWT` middleware ← in progress
 - [ ] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
 - [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks
 - [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments

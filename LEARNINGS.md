@@ -100,3 +100,21 @@ One short note per concept or bug: what it is, why it matters, and what tripped 
 - **Middleware factory / closure**: validate(validator) returns a middleware that remembers which validator to use.
 - **Forgetting next()**: the request hangs forever.
 - **201 Created**: for a POST that creates something.
+
+## Phase 2 — Login + JWT
+
+- **Stateless HTTP**: the server doesn't remember you; the client sends proof (a token) on every request: `Authorization: Bearer <token>`.
+- **JWT = header.payload.signature**: base64url-encoded, NOT encrypted. Anyone can read the payload, so never put secrets in it.
+- **Signature**: HMAC of header+payload with a server-only secret. Changing the payload breaks the signature → readable by anyone, changeable by no one.
+- **Claims**: sub (user id), iat (issued at), exp (expires). Keep the payload minimal.
+- **Secrets**: generate with crypto.randomBytes(64); never invent by hand. Validate length at startup.
+- **Pin the algorithm**: jwt.verify(..., { algorithms: ["HS256"] }) blocks the "alg: none" attack.
+- **Can't revoke a JWT**: it's valid until exp → keep access tokens short (15m); refresh tokens (Phase 3) handle the rest.
+- **verifyJWT checks the DB too**: deleted users locked out immediately; role always current.
+- **Same error for wrong email / wrong password**: prevents user enumeration. Also run bcrypt against a dummy hash so timing doesn't leak it.
+- **Login validation is looser than signup**: old users must still log in if rules get stricter.
+- **401 vs 403**: 401 = who are you? (no/bad token, bad password). 403 = I know you, but not allowed.
+- **instanceof with inheritance**: check the child class (TokenExpiredError) before the parent (JsonWebTokenError).
+- **Catch only what you can handle**: convert only JWT errors to 401; re-throw the rest.
+- **req.user**: the auth middleware attaches the user; later middlewares/controllers read it.
+- **Node lowercases header names**: read req.headers.authorization.

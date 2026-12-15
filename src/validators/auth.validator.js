@@ -80,4 +80,35 @@ const validateSignup = (body) => {
   return { errors: [], value: { fullName, email, password } };
 };
 
-export { validateSignup };
+const validateLogin = (body) => {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return {
+      errors: [
+        { field: "body", message: "Request body must be a JSON object" },
+      ],
+    };
+  }
+
+  const errors = [];
+
+  let email = requireString(body, "email", errors);
+  if (email !== undefined) {
+    email = email.trim().toLowerCase();
+    if (email.length === 0) {
+      errors.push({ field: "email", message: "email cannot be empty" });
+    }
+  }
+
+  const password = requireString(body, "password", errors);
+  if (password !== undefined && password.length === 0) {
+    errors.push({ field: "password", message: "password cannot be empty" });
+  }
+
+  if (errors.length > 0) {
+    return { errors };
+  }
+
+  return { errors: [], value: { email, password } };
+};
+
+export { validateSignup, validateLogin };
