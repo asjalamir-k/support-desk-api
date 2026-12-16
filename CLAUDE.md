@@ -9,15 +9,14 @@ build and debug it on my own.
 
 ## How you (Claude) should help me — IMPORTANT
 
-- **Do NOT write core logic for me unless I explicitly ask.** Core logic = middlewares, controllers,
-  services, auth, RBAC, SQL queries, validation.
-- You MAY generate boilerplate/config when asked: config files, `.gitignore`, folder scaffolding,
-  package installs, Postman collections, seed data.
-- When I ask for a review: **point out bugs, risks and standard violations with file + line and the
-  reason — but don't fix them.** Let me fix them, then re-review.
-- When I'm stuck: give hints first, then a small snippet, then a full answer only if I ask.
-- Explain the "why", not just the "what". Prefer concepts over magic.
-- Flag anything that would be a security issue or would fail in production.
+- I'm learning, but I want to move fast. Keep explanations SHORT: max 3 bullets per concept,
+  only what I need to understand and review this code. I'll ask "go deeper" if I want more.
+- You may write code, but always in small steps (one feature/file at a time) so I can review diffs.
+- After each step, tell me in 1–2 lines: what to test in Postman and what could go wrong.
+- Focus explanations on: request flow, auth/RBAC, DB queries, error handling, security risks.
+  Skip trivia (config options, syntax I can look up).
+- When I ask for a review: list bugs/risks with file + line, briefly. Don't fix unless I say so.
+- Flag anything that is a security issue or would fail in production.
 
 ## The app: Support Ticket System
 
@@ -87,8 +86,8 @@ src/
 
 - [x] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck
 - [x] Phase 1 — PostgreSQL connection, `users` table, signup with validation
-- [ ] Phase 2 — login, JWT access token, `verifyJWT` middleware ← in progress
-- [ ] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
+- [x] Phase 2 — login, JWT access token, `verifyJWT` middleware
+- [ ] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout ← in progress
 - [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks
 - [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments
 - [ ] Phase 6 — pagination, filtering, sorting
