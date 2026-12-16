@@ -5,6 +5,7 @@ const requiredVars = [
   "DATABASE_URL",
   "ACCESS_TOKEN_SECRET",
   "ACCESS_TOKEN_EXPIRY",
+  "REFRESH_TOKEN_EXPIRY",
 ];
 const allowedNodeEnvs = ["development", "production", "test"];
 
@@ -40,6 +41,13 @@ if (
   errors.push("ACCESS_TOKEN_EXPIRY must look like 15m, 1h, 30s or 7d");
 }
 
+if (
+  process.env.REFRESH_TOKEN_EXPIRY &&
+  !EXPIRY_REGEX.test(process.env.REFRESH_TOKEN_EXPIRY)
+) {
+  errors.push("REFRESH_TOKEN_EXPIRY must look like 15m, 1h, 30s or 7d");
+}
+
 if (errors.length > 0) {
   console.error("❌ Invalid environment configuration:");
   for (const error of errors) {
@@ -47,6 +55,10 @@ if (errors.length > 0) {
   }
   process.exit(1);
 }
+
+const DURATION_UNIT_MS = { s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 };
+const durationToMs = (value) =>
+  Number(value.slice(0, -1)) * DURATION_UNIT_MS[value.slice(-1)];
 
 const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV,
@@ -56,6 +68,7 @@ const env = Object.freeze({
   databaseUrl: process.env.DATABASE_URL,
   accessTokenSecret: process.env.ACCESS_TOKEN_SECRET,
   accessTokenExpiry: process.env.ACCESS_TOKEN_EXPIRY,
+  refreshTokenExpiryMs: durationToMs(process.env.REFRESH_TOKEN_EXPIRY),
 });
 
 export { env };

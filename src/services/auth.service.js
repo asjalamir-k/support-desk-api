@@ -3,6 +3,7 @@ import { pool } from "../db/index.js";
 import { ApiError } from "../utils/ApiError.js";
 import { BCRYPT_SALT_ROUNDS, PG_ERROR_CODES } from "../constants.js";
 import { generateAccessToken } from "./token.service.js";
+import { createRefreshToken } from "./refreshToken.service.js";
 
 const DUMMY_PASSWORD_HASH = await bcrypt.hash(
   "dummy-password-used-to-equalize-login-timing",
@@ -52,6 +53,7 @@ const loginUser = async ({ email, password }) => {
   }
 
   const accessToken = generateAccessToken(user.id);
+  const refreshToken = await createRefreshToken(user.id);
 
   return {
     user: {
@@ -62,6 +64,7 @@ const loginUser = async ({ email, password }) => {
       createdAt: user.createdAt,
     },
     accessToken,
+    refreshToken,
   };
 };
 
