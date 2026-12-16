@@ -38,8 +38,10 @@ Context for a new Claude session picking up this project. Read this together wit
   ACCESS_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY=15m, REFRESH_TOKEN_EXPIRY=7d. .env.example mirrors it.
 - Migrations are plain SQL in src/db/migrations, run manually, in order (no runner/tracking table):
   001_create_users_table, 002_create_refresh_tokens_table, 003_create_tickets_table. All 3 are applied.
-- The user's own account asjal@example.com is currently role `admin` (promoted via SQL).
-- Scripts: npm run dev | start | lint | lint:fix | format | format:check | db:cleanup
+- Test accounts: run `npm run db:seed` → customer@demo.local, agent@demo.local, admin@demo.local
+  (password demo12345; script resets only these three, refuses in production). The user also has
+  their own accounts (asjal@example.com is now a customer, plus others); never delete their data.
+- Scripts: npm run dev | start | lint | lint:fix | format | format:check | db:cleanup | db:seed
   (db:cleanup deletes expired refresh tokens only; revoked-but-unexpired rows are kept for reuse
   detection).
 

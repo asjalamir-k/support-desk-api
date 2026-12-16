@@ -15,7 +15,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:cleanup": "node src/db/scripts/cleanupRefreshTokens.js"
+    "db:cleanup": "node src/db/scripts/cleanupRefreshTokens.js",
+    "db:seed": "node src/db/scripts/seedDemoUsers.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

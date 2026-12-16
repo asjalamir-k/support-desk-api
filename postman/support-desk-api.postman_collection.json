@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Support Desk API",
-    "description": "Login or Refresh saves the access token into the accessToken variable; every request uses it as a Bearer token.",
+    "description": "Login or Refresh saves the access token into the accessToken variable; every request uses it as a Bearer token. Demo accounts (run npm run db:seed): customer@demo.local, agent@demo.local, admin@demo.local, password demo12345. Change the email variable to switch role.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -21,11 +21,11 @@
     },
     {
       "key": "email",
-      "value": "asjal@example.com"
+      "value": "customer@demo.local"
     },
     {
       "key": "password",
-      "value": "supersecret1"
+      "value": "demo12345"
     },
     {
       "key": "accessToken",
