@@ -5,6 +5,8 @@ import { Layout } from "./components/Layout.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
 import { SignupPage } from "./pages/SignupPage.jsx";
 import { TicketsPage } from "./pages/TicketsPage.jsx";
+import { NewTicketPage } from "./pages/NewTicketPage.jsx";
+import { TicketDetailPage } from "./pages/TicketDetailPage.jsx";
 
 const App = () => (
   <AuthProvider>
@@ -18,6 +20,8 @@ const App = () => (
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route path="/tickets" element={<TicketsPage />} />
+            <Route path="/tickets/new" element={<NewTicketPage />} />
+            <Route path="/tickets/:id" element={<TicketDetailPage />} />
           </Route>
         </Route>
 

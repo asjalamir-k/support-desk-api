@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { api } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { StatusBadge } from "../components/StatusBadge.jsx";
 
 const EMPTY_MESSAGE = {
   customer: "You haven't created any tickets yet.",
@@ -14,7 +16,6 @@ const HEADING = {
   admin: "All tickets",
 };
 
-// Read-only list for now. Detail, create and role actions come next step.
 const TicketsPage = () => {
   const { user } = useAuth();
   const [tickets, setTickets] = useState(null);
@@ -27,9 +28,18 @@ const TicketsPage = () => {
       .catch((err) => setError(err.message));
   }, []);
 
+  const isCustomer = user.role === "customer";
+
   return (
     <section>
-      <h1>{HEADING[user.role]}</h1>
+      <div className="page-title">
+        <h1>{HEADING[user.role]}</h1>
+        {isCustomer && (
+          <Link to="/tickets/new" className="button">
+            New ticket
+          </Link>
+        )}
+      </div>
 
       {error && <p className="error">{error}</p>}
       {!error && tickets === null && <p className="muted">Loading…</p>}
@@ -44,20 +54,28 @@ const TicketsPage = () => {
               <th>Title</th>
               <th>Status</th>
               <th>Priority</th>
-              <th>Created</th>
+              {!isCustomer && <th>Customer</th>}
+              <th>Assigned to</th>
+              <th>Updated</th>
             </tr>
           </thead>
           <tbody>
             {tickets.map((t) => (
               <tr key={t.id}>
-                <td>{t.title}</td>
                 <td>
-                  <span className={`badge status-${t.status}`}>
-                    {t.status.replace("_", " ")}
-                  </span>
+                  <Link to={`/tickets/${t.id}`}>{t.title}</Link>
+                </td>
+                <td>
+                  <StatusBadge status={t.status} />
                 </td>
                 <td>{t.priority}</td>
-                <td>{new Date(t.createdAt).toLocaleDateString()}</td>
+                {!isCustomer && <td>{t.customerName}</td>}
+                <td>
+                  {t.assignedAgentName ?? (
+                    <span className="muted">Unassigned</span>
+                  )}
+                </td>
+                <td>{new Date(t.updatedAt).toLocaleDateString()}</td>
               </tr>
             ))}
           </tbody>
