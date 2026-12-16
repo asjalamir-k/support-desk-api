@@ -1,4 +1,4 @@
-import { TICKET_PRIORITIES } from "../constants.js";
+import { TICKET_PRIORITIES, TICKET_STATUSES } from "../constants.js";
 import {
   isPlainObject,
   bodyNotObjectResult,
@@ -7,6 +7,7 @@ import {
 } from "./common.validator.js";
 
 const ALLOWED_PRIORITIES = Object.values(TICKET_PRIORITIES);
+const ALLOWED_STATUSES = Object.values(TICKET_STATUSES);
 
 const validateCreateTicket = (body) => {
   if (!isPlainObject(body)) return bodyNotObjectResult();
@@ -23,4 +24,28 @@ const validateCreateTicket = (body) => {
   return { errors: [], value: { title, description, priority } };
 };
 
-export { validateCreateTicket };
+// PUT sends the whole editable ticket, so every field is required:
+// a missing field is an error, not "keep the old value".
+const validateReplaceTicket = (body) => {
+  if (!isPlainObject(body)) return bodyNotObjectResult();
+
+  const errors = [];
+  const title = checkTrimmedText(body, "title", 200, errors);
+  const description = checkTrimmedText(body, "description", 5000, errors);
+  const priority = checkOneOf(body, "priority", ALLOWED_PRIORITIES, errors);
+
+  if (errors.length > 0) return { errors };
+  return { errors: [], value: { title, description, priority } };
+};
+
+const validateUpdateStatus = (body) => {
+  if (!isPlainObject(body)) return bodyNotObjectResult();
+
+  const errors = [];
+  const status = checkOneOf(body, "status", ALLOWED_STATUSES, errors);
+
+  if (errors.length > 0) return { errors };
+  return { errors: [], value: { status } };
+};
+
+export { validateCreateTicket, validateReplaceTicket, validateUpdateStatus };

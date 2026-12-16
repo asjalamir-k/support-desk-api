@@ -1,6 +1,6 @@
 import { pool } from "../db/index.js";
 import { ApiError } from "../utils/ApiError.js";
-import { USER_ROLES } from "../constants.js";
+import { USER_ROLES, TICKET_STATUSES } from "../constants.js";
 
 const TICKET_COLUMNS = `id, title, description, status, priority,
   customer_id AS "customerId", assigned_agent_id AS "assignedAgentId",
@@ -67,4 +67,50 @@ const getTicketForUser = async (ticketId, user) => {
   return result.rows[0];
 };
 
-export { createTicket, listTicketsForUser, getTicketForUser };
+// PUT: replaces every client-editable field. Only the owning customer may do
+// it (getTicketForUser returns 404 for anyone else), and not once closed.
+const replaceTicket = async (
+  ticketId,
+  user,
+  { title, description, priority }
+) => {
+  await getTicketForUser(ticketId, user);
+
+  const result = await pool.query(
+    `UPDATE tickets
+     SET title = $2, description = $3, priority = $4, updated_at = now()
+     WHERE id = $1 AND status <> $5
+     RETURNING ${TICKET_COLUMNS}`,
+    [ticketId, title, description, priority, TICKET_STATUSES.CLOSED]
+  );
+
+  if (result.rowCount === 0) {
+    throw new ApiError(409, "A closed ticket cannot be edited");
+  }
+
+  return result.rows[0];
+};
+
+// PATCH: changes only the status. Agents can reach only tickets assigned to
+// them; admins can reach all.
+const updateTicketStatus = async (ticketId, user, status) => {
+  await getTicketForUser(ticketId, user);
+
+  const result = await pool.query(
+    `UPDATE tickets
+     SET status = $2, updated_at = now()
+     WHERE id = $1
+     RETURNING ${TICKET_COLUMNS}`,
+    [ticketId, status]
+  );
+
+  return result.rows[0];
+};
+
+export {
+  createTicket,
+  listTicketsForUser,
+  getTicketForUser,
+  replaceTicket,
+  updateTicketStatus,
+};

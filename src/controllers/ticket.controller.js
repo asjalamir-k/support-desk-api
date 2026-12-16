@@ -3,6 +3,8 @@ import {
   createTicket,
   listTicketsForUser,
   getTicketForUser,
+  replaceTicket,
+  updateTicketStatus,
 } from "../services/ticket.service.js";
 
 const createNewTicket = async (req, res) => {
@@ -23,4 +25,20 @@ const getTicket = async (req, res) => {
   res.status(200).json(new ApiResponse(200, ticket, "Ticket fetched"));
 };
 
-export { createNewTicket, getTickets, getTicket };
+const putTicket = async (req, res) => {
+  const ticket = await replaceTicket(req.params.id, req.user, req.body);
+
+  res.status(200).json(new ApiResponse(200, ticket, "Ticket updated"));
+};
+
+const patchTicketStatus = async (req, res) => {
+  const ticket = await updateTicketStatus(
+    req.params.id,
+    req.user,
+    req.body.status
+  );
+
+  res.status(200).json(new ApiResponse(200, ticket, "Ticket status updated"));
+};
+
+export { createNewTicket, getTickets, getTicket, putTicket, patchTicketStatus };
