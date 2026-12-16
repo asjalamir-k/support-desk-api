@@ -4,6 +4,7 @@ import { api } from "../api/index.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { FormErrors } from "../components/FormErrors.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
+import { Comments } from "../components/Comments.jsx";
 import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
@@ -84,6 +85,8 @@ const TicketDetailPage = () => {
       {user.role === "admin" && !isClosed && (
         <AssignAgent ticket={ticket} onSaved={setTicket} />
       )}
+
+      <Comments ticketId={ticket.id} isClosed={isClosed} />
     </section>
   );
 };
