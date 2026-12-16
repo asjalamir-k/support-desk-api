@@ -11,4 +11,15 @@ const findUserById = async (id) => {
   return result.rows[0] ?? null;
 };
 
-export { findUserById };
+const listUsers = async () => {
+  const result = await pool.query(
+    `SELECT id, full_name AS "fullName", email, role, created_at AS "createdAt"
+     FROM users
+     ORDER BY created_at DESC
+     LIMIT 100`
+  );
+
+  return result.rows;
+};
+
+export { findUserById, listUsers };
