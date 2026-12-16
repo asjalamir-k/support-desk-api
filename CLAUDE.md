@@ -89,7 +89,7 @@ src/
 - [x] Phase 2 — login, JWT access token, `verifyJWT` middleware
 - [x] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
 - [x] Phase 4 — RBAC: `authorize(...roles)` + ownership checks (ownership finished with tickets in Phase 5)
-- [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments (tickets done; comments still to do)
+- [x] Phase 5 — tickets CRUD, PUT vs PATCH, comments
 - [ ] Phase 6 — pagination, filtering, sorting
 - [ ] Phase 7 — `/api/v2` versioning
 - [ ] Phase 8 — React frontend (protected routes, refresh-on-401) ← in progress (moved ahead of 6–7)

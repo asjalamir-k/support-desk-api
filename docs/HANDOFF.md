@@ -37,7 +37,7 @@ Context for a new Claude session picking up this project. Read this together wit
 - .env (git-ignored) has: NODE_ENV, PORT=8000, CORS_ORIGIN=http://localhost:5173, DATABASE_URL,
   ACCESS_TOKEN_SECRET, ACCESS_TOKEN_EXPIRY=15m, REFRESH_TOKEN_EXPIRY=7d. .env.example mirrors it.
 - Migrations are plain SQL in src/db/migrations, run manually, in order (no runner/tracking table):
-  001_create_users_table, 002_create_refresh_tokens_table, 003_create_tickets_table. All 3 are applied.
+  001_create_users_table, 002_create_refresh_tokens_table, 003_create_tickets_table, 004_create_comments_table. All 4 are applied.
 - Test accounts: run `npm run db:seed` → customer@demo.local, agent@demo.local, admin@demo.local
   (password demo12345; script resets only these three, refuses in production). The user also has
   their own accounts (asjal@example.com is now a customer, plus others); never delete their data.
@@ -85,17 +85,21 @@ Context for a new Claude session picking up this project. Read this together wit
   PATCH /tickets/:id/status (assigned agent or admin),
   PATCH /tickets/:id/assign (admin only; body { agentId }; target must be an existing user with
   role agent, else 422 on field agentId; closed ticket → 409)
+- Comments (nested router, mergeParams, mounted in ticket.routes): GET /tickets/:id/comments
+  (oldest first, LIMIT 200), POST /tickets/:id/comments (body { body }, 1–2000 chars; any role).
+  Access = whoever can see the ticket (reuses getTicketForUser → 404); closed ticket → 409 on
+  POST. Response includes authorName + authorRole (JOIN users), never email.
 
 ## Postman
 
 - postman/support-desk-api.postman_collection.json (committed). Login/Refresh scripts save
   {{accessToken}}; the collection auth is Bearer {{accessToken}}; variables baseUrl/email/password/
   userId/ticketId; Create user saves userId, Create ticket saves ticketId; Assign ticket uses
-  {{userId}} as agentId. Update this file whenever endpoints are added (the user re-imports it).
+  {{userId}} as agentId. Tickets folder also has List comments / Add comment. Update this file whenever endpoints are added (the user re-imports it).
 
 ## Roadmap status (CLAUDE.md)
 
-- Phases 0–4 done. Phase 5: tickets done, comments still to do.
+- Phases 0–5 done (comments finished in commit f74b393).
 - The user chose to build the Phase 8 React frontend NEXT (before comments, pagination and v2), so
   the app has a face and they can see the whole workflow. Latest feature commit: 32b8fae
   "feat: let admins assign tickets to agents".
@@ -139,13 +143,14 @@ Context for a new Claude session picking up this project. Read this together wit
    /users (role defaults to agent). USER_ROLES added to client constants.js. Verified with a
    10-check headless-Chrome test (non-admin redirect, 422/409 errors, create, role change, new
    agent can log in).
-   NEXT (suggested): comments (backend + UI), then Phase 6 pagination.
+   DONE: comments. Backend commit f74b393 (19-check API test). Client: components/Comments.jsx
+   on TicketDetailPage (thread + post form, form hidden when closed); 8-check headless test.
+   NEXT (suggested): Phase 6 pagination/filter/sort on GET /tickets, with list controls in the UI.
    Original plan for the helper, now implemented: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
    and role-specific actions (agent status, admin assign/users).
-2. Comments: migration 004_create_comments_table (ticket_id FK, author_id FK, body, created_at),
-   nested routes /tickets/:id/comments (GET/POST) reusing getTicketForUser for visibility.
+2. (done) Comments.
 3. Phase 6: pagination/filter/sort on GET /tickets (?page&limit&status&sort=-createdAt) with
    meta; whitelist sort columns (never interpolate user input into SQL). Replaces the LIMIT 100s.
 4. Later: Phase 7 /api/v2, Phase 9 rate limiting, Swagger, Jest + Supertest.
