@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   signup,
   login,
+  refresh,
   getCurrentUser,
 } from "../controllers/auth.controller.js";
 import { validate } from "../middlewares/validate.middleware.js";
@@ -12,6 +13,7 @@ const authRouter = Router();
 
 authRouter.route("/signup").post(validate(validateSignup), signup);
 authRouter.route("/login").post(validate(validateLogin), login);
+authRouter.route("/refresh").post(refresh);
 authRouter.route("/me").get(verifyJWT, getCurrentUser);
 
 export { authRouter };

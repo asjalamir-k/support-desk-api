@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { pool } from "../db/index.js";
 import { env } from "../config/env.js";
+import { ApiError } from "../utils/ApiError.js";
 import { generateRefreshToken, hashToken } from "./token.service.js";
 
 const createRefreshToken = async (
@@ -20,4 +21,70 @@ const createRefreshToken = async (
   return { token, ...result.rows[0] };
 };
 
-export { createRefreshToken };
+const rotateRefreshToken = async (rawToken) => {
+  const client = await pool.connect();
+  let reuseDetected = false;
+  let rotated;
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT id, user_id AS "userId", family_id AS "familyId",
+              revoked_at IS NOT NULL AS "isRevoked",
+              expires_at <= now() AS "isExpired"
+       FROM refresh_tokens
+       WHERE token_hash = $1
+       FOR UPDATE`,
+      [hashToken(rawToken)]
+    );
+    const stored = result.rows[0];
+
+    if (!stored) {
+      throw new ApiError(401, "Invalid refresh token");
+    }
+
+    if (stored.isRevoked) {
+      await client.query(
+        `UPDATE refresh_tokens
+         SET revoked_at = now()
+         WHERE family_id = $1 AND revoked_at IS NULL`,
+        [stored.familyId]
+      );
+      reuseDetected = true;
+    } else if (stored.isExpired) {
+      throw new ApiError(401, "Refresh token has expired");
+    } else {
+      const newToken = await createRefreshToken(
+        stored.userId,
+        stored.familyId,
+        client
+      );
+      await client.query(
+        `UPDATE refresh_tokens
+         SET revoked_at = now(), replaced_by = $2
+         WHERE id = $1`,
+        [stored.id, newToken.id]
+      );
+      rotated = { userId: stored.userId, refreshToken: newToken };
+    }
+
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+
+  if (reuseDetected) {
+    throw new ApiError(
+      401,
+      "Refresh token reuse detected, please log in again"
+    );
+  }
+
+  return rotated;
+};
+
+export { createRefreshToken, rotateRefreshToken };
