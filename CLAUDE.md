@@ -87,8 +87,8 @@ src/
 - [x] Phase 0 — setup, env validation, ApiError/ApiResponse, notFound + global errorHandler, healthcheck
 - [x] Phase 1 — PostgreSQL connection, `users` table, signup with validation
 - [x] Phase 2 — login, JWT access token, `verifyJWT` middleware
-- [ ] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout ← in progress
-- [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks
+- [x] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
+- [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks ← in progress
 - [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments
 - [ ] Phase 6 — pagination, filtering, sorting
 - [ ] Phase 7 — `/api/v2` versioning
