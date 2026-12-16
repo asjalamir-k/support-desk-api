@@ -100,10 +100,14 @@ Context for a new Claude session picking up this project. Read this together wit
 
 ## Next steps
 
-1. Phase 8 — React + Vite frontend with plain fetch (CLAUDE.md). Plan it in small steps: scaffold
-   (e.g. a `client/` folder; dev server on http://localhost:5173 matches CORS_ORIGIN and the
-   SameSite=Strict cookie works because localhost:5173 and localhost:8000 are the same site), then
-   an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
+1. Phase 8 — React + Vite frontend with plain fetch (CLAUDE.md). The user wants it functional and
+   clean with minimal colour; don't spend effort on design/themes. DONE: step 1 scaffold in
+   `client/` (commit 06701ed): React 19 + Vite 8, hand-written files (no create-vite prompts),
+   `client/.env` from `.env.example` (VITE_API_URL=http://localhost:8000/api/v1), neutral CSS in
+   src/index.css, App.jsx only shows the healthcheck. Root ESLint ignores `client/`. Run with
+   `cd client && npm run dev` (port 5173, strictPort) while the backend runs on 8000.
+   Dev server on http://localhost:5173 matches CORS_ORIGIN and the SameSite=Strict cookie works
+   because localhost:5173 and localhost:8000 are the same site. NEXT: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
    and role-specific actions (agent status, admin assign/users).
