@@ -124,9 +124,16 @@ Context for a new Claude session picking up this project. Read this together wit
    DevTools protocol (scratchpad script, no packages): redirect when logged out, login errors,
    reload keeps session, logout, signup errors. The user usually has their own backend (:8000)
    and Vite (:5173) running; test against them rather than stopping them.
-   NEXT: step 4 tickets pages — ticket detail page (/tickets/:id), create-ticket form (customer),
-   edit via PUT (owner, not closed), status dropdown (agent/admin → PATCH status), assign to agent
-   (admin → PATCH assign; needs the agent list from GET /users), then maybe an admin Users page.
+   DONE: step 4 ticket screens. Backend (commit 1951ebb): ticket reads JOIN users twice and return
+   customerName + assignedAgentName; mutations return the re-read ticket (same shape everywhere);
+   visibilityFilter columns are now `t.`-qualified. Client (commit f8ec308): constants.js
+   (statuses/priorities), StatusBadge, TicketsPage (links, "New ticket" for customers, customer and
+   assignee columns), NewTicketPage (/tickets/new, customers only), TicketDetailPage (details +
+   role sections: customer Edit via PUT unless closed; agent/admin Status via PATCH; admin Assign
+   via PATCH using GET /users filtered to agents, hidden when closed). Verified with a 14-check
+   headless-Chrome walkthrough across all three roles.
+   NEXT (suggested): admin Users page (list, create agent, change role) so no SQL is needed; then
+   comments (backend + UI), then Phase 6 pagination.
    Original plan for the helper, now implemented: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
