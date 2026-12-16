@@ -88,8 +88,8 @@ src/
 - [x] Phase 1 — PostgreSQL connection, `users` table, signup with validation
 - [x] Phase 2 — login, JWT access token, `verifyJWT` middleware
 - [x] Phase 3 — refresh tokens (stored hashed in DB), rotation, logout
-- [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks ← in progress
-- [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments
+- [ ] Phase 4 — RBAC: `authorize(...roles)` + ownership checks (ownership finished with tickets in Phase 5)
+- [ ] Phase 5 — tickets CRUD, PUT vs PATCH, comments ← in progress
 - [ ] Phase 6 — pagination, filtering, sorting
 - [ ] Phase 7 — `/api/v2` versioning
 - [ ] Phase 8 — React frontend (protected routes, refresh-on-401)
