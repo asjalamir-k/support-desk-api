@@ -1,0 +1,26 @@
+import { ApiResponse } from "../utils/ApiResponse.js";
+import {
+  createTicket,
+  listTicketsForUser,
+  getTicketForUser,
+} from "../services/ticket.service.js";
+
+const createNewTicket = async (req, res) => {
+  const ticket = await createTicket({ ...req.body, customerId: req.user.id });
+
+  res.status(201).json(new ApiResponse(201, ticket, "Ticket created"));
+};
+
+const getTickets = async (req, res) => {
+  const tickets = await listTicketsForUser(req.user);
+
+  res.status(200).json(new ApiResponse(200, tickets, "Tickets fetched"));
+};
+
+const getTicket = async (req, res) => {
+  const ticket = await getTicketForUser(req.params.id, req.user);
+
+  res.status(200).json(new ApiResponse(200, ticket, "Ticket fetched"));
+};
+
+export { createNewTicket, getTickets, getTicket };

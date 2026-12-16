@@ -106,6 +106,43 @@ const checkUuid = (source, field, errors) => {
   return value;
 };
 
+const checkTrimmedText = (body, field, maxLength, errors) => {
+  const raw = requireString(body, field, errors);
+  if (raw === undefined) return undefined;
+
+  const value = raw.trim();
+  if (value.length === 0) {
+    errors.push({ field, message: `${field} cannot be empty` });
+  } else if (value.length > maxLength) {
+    errors.push({
+      field,
+      message: `${field} must be at most ${maxLength} characters`,
+    });
+  }
+  return value;
+};
+
+const checkOneOf = (body, field, allowed, errors) => {
+  const value = requireString(body, field, errors);
+  if (value === undefined) return undefined;
+
+  if (!allowed.includes(value)) {
+    errors.push({
+      field,
+      message: `${field} must be one of: ${allowed.join(", ")}`,
+    });
+  }
+  return value;
+};
+
+const validateIdParam = (params) => {
+  const errors = [];
+  const id = checkUuid(params, "id", errors);
+
+  if (errors.length > 0) return { errors };
+  return { errors: [], value: { id } };
+};
+
 export {
   isPlainObject,
   bodyNotObjectResult,
@@ -115,4 +152,7 @@ export {
   checkNewPassword,
   checkRole,
   checkUuid,
+  checkTrimmedText,
+  checkOneOf,
+  validateIdParam,
 };

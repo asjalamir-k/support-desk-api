@@ -6,7 +6,6 @@ import {
   checkEmail,
   checkNewPassword,
   checkRole,
-  checkUuid,
 } from "./common.validator.js";
 
 const validateCreateUser = (body) => {
@@ -33,12 +32,4 @@ const validateUpdateRole = (body) => {
   return { errors: [], value: { role } };
 };
 
-const validateUserIdParam = (params) => {
-  const errors = [];
-  const id = checkUuid(params, "id", errors);
-
-  if (errors.length > 0) return { errors };
-  return { errors: [], value: { id } };
-};
-
-export { validateCreateUser, validateUpdateRole, validateUserIdParam };
+export { validateCreateUser, validateUpdateRole };

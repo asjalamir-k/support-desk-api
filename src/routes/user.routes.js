@@ -10,8 +10,8 @@ import { validate } from "../middlewares/validate.middleware.js";
 import {
   validateCreateUser,
   validateUpdateRole,
-  validateUserIdParam,
 } from "../validators/user.validator.js";
+import { validateIdParam } from "../validators/common.validator.js";
 import { USER_ROLES } from "../constants.js";
 
 const userRouter = Router();
@@ -26,7 +26,7 @@ userRouter
 userRouter
   .route("/:id/role")
   .patch(
-    validate(validateUserIdParam, "params"),
+    validate(validateIdParam, "params"),
     validate(validateUpdateRole),
     changeUserRole
   );
