@@ -80,33 +80,38 @@ Context for a new Claude session picking up this project. Read this together wit
 - Tickets (verifyJWT): POST /tickets (customer only; owner from token; priority defaults to medium),
   GET /tickets (role-filtered, LIMIT 100), GET /tickets/:id, PUT /tickets/:id (owner customer;
   all of title/description/priority required; closed ticket → 409),
-  PATCH /tickets/:id/status (assigned agent or admin)
+  PATCH /tickets/:id/status (assigned agent or admin),
+  PATCH /tickets/:id/assign (admin only; body { agentId }; target must be an existing user with
+  role agent, else 422 on field agentId; closed ticket → 409)
 
 ## Postman
 
 - postman/support-desk-api.postman_collection.json (committed). Login/Refresh scripts save
   {{accessToken}}; the collection auth is Bearer {{accessToken}}; variables baseUrl/email/password/
-  userId/ticketId; Create user saves userId, Create ticket saves ticketId. Update this file whenever
-  endpoints are added (the user re-imports it).
+  userId/ticketId; Create user saves userId, Create ticket saves ticketId; Assign ticket uses
+  {{userId}} as agentId. Update this file whenever endpoints are added (the user re-imports it).
 
 ## Roadmap status (CLAUDE.md)
 
-- Phases 0–3 done. Phase 4 (RBAC) left unticked with note "ownership finished with tickets in
-  Phase 5".
-- Phase 5 in progress. Latest feature commit: ab148cc "feat: add PUT to replace a ticket and PATCH
-  to update its status".
+- Phases 0–4 done. Phase 5: tickets done, comments still to do.
+- The user chose to build the Phase 8 React frontend NEXT (before comments, pagination and v2), so
+  the app has a face and they can see the whole workflow. Latest feature commit: 32b8fae
+  "feat: let admins assign tickets to agents".
 
 ## Next steps
 
-1. PATCH /tickets/:id/assign (admin only): body { agentId }; validate UUID; check that user exists
-   AND has role agent (DB can't enforce this); 404/422 accordingly; update the Postman collection.
-2. Then tick Phase 4 in CLAUDE.md (ownership done).
-3. Comments: migration 004_create_comments_table (ticket_id FK, author_id FK, body, created_at),
+1. Phase 8 — React + Vite frontend with plain fetch (CLAUDE.md). Plan it in small steps: scaffold
+   (e.g. a `client/` folder; dev server on http://localhost:5173 matches CORS_ORIGIN and the
+   SameSite=Strict cookie works because localhost:5173 and localhost:8000 are the same site), then
+   an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
+   "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
+   requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
+   and role-specific actions (agent status, admin assign/users).
+2. Comments: migration 004_create_comments_table (ticket_id FK, author_id FK, body, created_at),
    nested routes /tickets/:id/comments (GET/POST) reusing getTicketForUser for visibility.
-4. Then Phase 6: pagination/filter/sort on GET /tickets (?page&limit&status&sort=-createdAt) with
+3. Phase 6: pagination/filter/sort on GET /tickets (?page&limit&status&sort=-createdAt) with
    meta; whitelist sort columns (never interpolate user input into SQL). Replaces the LIMIT 100s.
-5. Later: Phase 7 /api/v2, Phase 8 React frontend (refresh-on-401 with a single in-flight refresh),
-   Phase 9 rate limiting, Swagger, Jest + Supertest.
+4. Later: Phase 7 /api/v2, Phase 9 rate limiting, Swagger, Jest + Supertest.
 
 ## Known open risks / possible improvements (not done)
 
