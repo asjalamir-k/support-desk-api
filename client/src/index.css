@@ -118,3 +118,23 @@ label {
   font-size: 0.875rem;
   margin-bottom: 0.25rem;
 }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 360px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.log {
+  margin: 0;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
