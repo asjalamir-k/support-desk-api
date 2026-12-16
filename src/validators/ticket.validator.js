@@ -4,6 +4,7 @@ import {
   bodyNotObjectResult,
   checkTrimmedText,
   checkOneOf,
+  checkUuid,
 } from "./common.validator.js";
 
 const ALLOWED_PRIORITIES = Object.values(TICKET_PRIORITIES);
@@ -48,4 +49,19 @@ const validateUpdateStatus = (body) => {
   return { errors: [], value: { status } };
 };
 
-export { validateCreateTicket, validateReplaceTicket, validateUpdateStatus };
+const validateAssignTicket = (body) => {
+  if (!isPlainObject(body)) return bodyNotObjectResult();
+
+  const errors = [];
+  const agentId = checkUuid(body, "agentId", errors);
+
+  if (errors.length > 0) return { errors };
+  return { errors: [], value: { agentId } };
+};
+
+export {
+  validateCreateTicket,
+  validateReplaceTicket,
+  validateUpdateStatus,
+  validateAssignTicket,
+};

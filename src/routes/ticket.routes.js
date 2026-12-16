@@ -5,6 +5,7 @@ import {
   getTicket,
   putTicket,
   patchTicketStatus,
+  assignTicketToAgent,
 } from "../controllers/ticket.controller.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { authorize } from "../middlewares/authorize.middleware.js";
@@ -13,6 +14,7 @@ import {
   validateCreateTicket,
   validateReplaceTicket,
   validateUpdateStatus,
+  validateAssignTicket,
 } from "../validators/ticket.validator.js";
 import { validateIdParam } from "../validators/common.validator.js";
 import { USER_ROLES } from "../constants.js";
@@ -47,6 +49,15 @@ ticketRouter
     validate(validateIdParam, "params"),
     validate(validateUpdateStatus),
     patchTicketStatus
+  );
+
+ticketRouter
+  .route("/:id/assign")
+  .patch(
+    authorize(USER_ROLES.ADMIN),
+    validate(validateIdParam, "params"),
+    validate(validateAssignTicket),
+    assignTicketToAgent
   );
 
 export { ticketRouter };

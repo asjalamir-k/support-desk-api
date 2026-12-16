@@ -5,6 +5,7 @@ import {
   getTicketForUser,
   replaceTicket,
   updateTicketStatus,
+  assignTicket,
 } from "../services/ticket.service.js";
 
 const createNewTicket = async (req, res) => {
@@ -41,4 +42,17 @@ const patchTicketStatus = async (req, res) => {
   res.status(200).json(new ApiResponse(200, ticket, "Ticket status updated"));
 };
 
-export { createNewTicket, getTickets, getTicket, putTicket, patchTicketStatus };
+const assignTicketToAgent = async (req, res) => {
+  const ticket = await assignTicket(req.params.id, req.user, req.body.agentId);
+
+  res.status(200).json(new ApiResponse(200, ticket, "Ticket assigned"));
+};
+
+export {
+  createNewTicket,
+  getTickets,
+  getTicket,
+  putTicket,
+  patchTicketStatus,
+  assignTicketToAgent,
+};

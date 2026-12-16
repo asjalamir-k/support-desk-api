@@ -107,10 +107,42 @@ const updateTicketStatus = async (ticketId, user, status) => {
   return result.rows[0];
 };
 
+// Admin assigns a ticket to an agent. The DB only knows agentId is *a* user,
+// so we check here that it is an existing user whose role is agent.
+const assignTicket = async (ticketId, user, agentId) => {
+  await getTicketForUser(ticketId, user);
+
+  const agentResult = await pool.query("SELECT role FROM users WHERE id = $1", [
+    agentId,
+  ]);
+  const agent = agentResult.rows[0];
+
+  if (!agent || agent.role !== USER_ROLES.AGENT) {
+    throw new ApiError(422, "Validation failed", [
+      { field: "agentId", message: "agentId must belong to an existing agent" },
+    ]);
+  }
+
+  const result = await pool.query(
+    `UPDATE tickets
+     SET assigned_agent_id = $2, updated_at = now()
+     WHERE id = $1 AND status <> $3
+     RETURNING ${TICKET_COLUMNS}`,
+    [ticketId, agentId, TICKET_STATUSES.CLOSED]
+  );
+
+  if (result.rowCount === 0) {
+    throw new ApiError(409, "A closed ticket cannot be assigned");
+  }
+
+  return result.rows[0];
+};
+
 export {
   createTicket,
   listTicketsForUser,
   getTicketForUser,
   replaceTicket,
   updateTicketStatus,
+  assignTicket,
 };
