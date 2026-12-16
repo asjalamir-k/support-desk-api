@@ -112,8 +112,19 @@ Context for a new Claude session picking up this project. Read this together wit
    tests can inject a cookie-jar fetch) → { request, login, logout, refreshAccessToken,
    clearAccessToken, setOnSessionExpired }; errors are `ApiRequestError` (status, message,
    errors); client/src/api/index.js exports the shared `api`. App.jsx is a TEMPORARY test panel
-   (login, "forget token", "fire 3 requests", logout, log) to be replaced in step 3. NEXT: step 3
-   login/signup pages + routing + protected routes (react-router), then tickets pages.
+   (login, "forget token", "fire 3 requests", logout, log) to be replaced in step 3.
+   DONE: step 3 (commit 54e9734): react-router v7 (import from "react-router"); App.jsx routes
+   /login, /signup public; ProtectedRoute → Layout (header: name, role badge, Log out) →
+   /tickets; `*` → /tickets. auth/AuthContext.jsx (user, status loading|ready, login, signup =
+   signup then login, logout; restores session on load via refreshAccessToken + /auth/me).
+   components/FormErrors.jsx shows API message + 422 field errors. pages/TicketsPage.jsx is a
+   read-only table (heading/empty text per role). Verified with a headless Chrome driven over the
+   DevTools protocol (scratchpad script, no packages): redirect when logged out, login errors,
+   reload keeps session, logout, signup errors. The user usually has their own backend (:8000)
+   and Vite (:5173) running; test against them rather than stopping them.
+   NEXT: step 4 tickets pages — ticket detail page (/tickets/:id), create-ticket form (customer),
+   edit via PUT (owner, not closed), status dropdown (agent/admin → PATCH status), assign to agent
+   (admin → PATCH assign; needs the agent list from GET /users), then maybe an admin Users page.
    Original plan for the helper, now implemented: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
