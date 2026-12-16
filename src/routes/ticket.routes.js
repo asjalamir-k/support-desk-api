@@ -18,6 +18,7 @@ import {
 } from "../validators/ticket.validator.js";
 import { validateIdParam } from "../validators/common.validator.js";
 import { USER_ROLES } from "../constants.js";
+import { commentRouter } from "./comment.routes.js";
 
 const ticketRouter = Router();
 
@@ -59,5 +60,7 @@ ticketRouter
     validate(validateAssignTicket),
     assignTicketToAgent
   );
+
+ticketRouter.use("/:id/comments", commentRouter);
 
 export { ticketRouter };
