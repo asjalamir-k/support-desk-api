@@ -20,6 +20,7 @@ const Layout = () => {
           </Link>
           <nav className="row">
             <Link to="/tickets">Tickets</Link>
+            {user.role === "admin" && <Link to="/users">Users</Link>}
           </nav>
           <div className="row header-user">
             <span>

@@ -132,8 +132,14 @@ Context for a new Claude session picking up this project. Read this together wit
    role sections: customer Edit via PUT unless closed; agent/admin Status via PATCH; admin Assign
    via PATCH using GET /users filtered to agents, hidden when closed). Verified with a 14-check
    headless-Chrome walkthrough across all three roles.
-   NEXT (suggested): admin Users page (list, create agent, change role) so no SQL is needed; then
-   comments (backend + UI), then Phase 6 pagination.
+   DONE: step 5 admin Users page (client only, no backend change): pages/UsersPage.jsx at /users
+   (non-admins redirected to /tickets; "Users" header link only for admins). Table of GET /users;
+   each row's role dropdown sends PATCH /users/:id/role immediately (own row shows "(you)", no
+   dropdown, because the backend forbids changing your own role); "Create user" form → POST
+   /users (role defaults to agent). USER_ROLES added to client constants.js. Verified with a
+   10-check headless-Chrome test (non-admin redirect, 422/409 errors, create, role change, new
+   agent can log in).
+   NEXT (suggested): comments (backend + UI), then Phase 6 pagination.
    Original plan for the helper, now implemented: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
