@@ -99,3 +99,5 @@ src/
 
 - I keep `LEARNINGS.md` in the repo — one short note per concept/bug. Remind me to update it.
 - Ignore Docker, Kubernetes and CI for now.
+- At the start of a session, read `docs/HANDOFF.md` (current state, agreed workflow, next steps)
+  and keep it up to date at the end of each step.
