@@ -129,12 +129,119 @@ label {
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.log {
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Header */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.brand {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.header-user {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+/* Login / signup */
+.auth-page {
+  max-width: 420px;
+  padding-top: 4rem;
+}
+
+.auth-page .stack {
+  max-width: none;
+}
+
+/* Errors from the API */
+.form-error {
+  color: var(--error);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.form-error p,
+.form-error ul {
   margin: 0;
-  font-size: 0.8125rem;
-  white-space: pre-wrap;
+}
+
+.form-error ul {
+  padding-left: 1.25rem;
+}
+
+/* Small grey label; status colours only add meaning */
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: #eef0f3;
   color: var(--muted);
+  text-transform: capitalize;
+}
+
+.status-open {
+  background: #e0ecff;
+  color: #1d4ed8;
+}
+
+.status-in_progress {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-resolved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Tables */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  padding: 0;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
 }
