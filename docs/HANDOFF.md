@@ -107,7 +107,14 @@ Context for a new Claude session picking up this project. Read this together wit
    src/index.css, App.jsx only shows the healthcheck. Root ESLint ignores `client/`. Run with
    `cd client && npm run dev` (port 5173, strictPort) while the backend runs on 8000.
    Dev server on http://localhost:5173 matches CORS_ORIGIN and the SameSite=Strict cookie works
-   because localhost:5173 and localhost:8000 are the same site. NEXT: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
+   because localhost:5173 and localhost:8000 are the same site. DONE: step 2 API helper (commit
+   f1deefe): client/src/api/client.js `createApiClient({ baseUrl, fetchImpl })` (factory so Node
+   tests can inject a cookie-jar fetch) → { request, login, logout, refreshAccessToken,
+   clearAccessToken, setOnSessionExpired }; errors are `ApiRequestError` (status, message,
+   errors); client/src/api/index.js exports the shared `api`. App.jsx is a TEMPORARY test panel
+   (login, "forget token", "fire 3 requests", logout, log) to be replaced in step 3. NEXT: step 3
+   login/signup pages + routing + protected routes (react-router), then tickets pages.
+   (Original plan for the helper, now implemented: an API helper that keeps the access token in memory, sends credentials: "include", and on a 401
    "Access token has expired" calls POST /auth/refresh ONCE (single in-flight refresh shared by all
    requests) and retries; then login/signup pages, protected routes, ticket list/detail/create,
    and role-specific actions (agent status, admin assign/users).
