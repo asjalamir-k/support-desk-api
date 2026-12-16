@@ -5,17 +5,27 @@ import {
   registerUser,
   loginUser,
   refreshSession,
+  logoutSession,
 } from "../services/auth.service.js";
 
 const REFRESH_COOKIE_NAME = "refreshToken";
 
-const refreshCookieOptions = () => ({
+const baseCookieOptions = () => ({
   httpOnly: true,
   secure: env.nodeEnv === "production",
   sameSite: "strict",
   path: "/api/v1/auth",
+});
+
+const refreshCookieOptions = () => ({
+  ...baseCookieOptions(),
   maxAge: env.refreshTokenExpiryMs,
 });
+
+const readRefreshCookie = (req) => {
+  const rawToken = req.cookies[REFRESH_COOKIE_NAME];
+  return typeof rawToken === "string" && rawToken.length > 0 ? rawToken : null;
+};
 
 const signup = async (req, res) => {
   const user = await registerUser(req.body);
@@ -37,9 +47,9 @@ const login = async (req, res) => {
 };
 
 const refresh = async (req, res) => {
-  const rawToken = req.cookies[REFRESH_COOKIE_NAME];
+  const rawToken = readRefreshCookie(req);
 
-  if (typeof rawToken !== "string" || rawToken.length === 0) {
+  if (!rawToken) {
     throw new ApiError(401, "Refresh token is missing");
   }
 
@@ -51,8 +61,21 @@ const refresh = async (req, res) => {
     .json(new ApiResponse(200, { accessToken }, "Token refreshed"));
 };
 
+const logout = async (req, res) => {
+  const rawToken = readRefreshCookie(req);
+
+  if (rawToken) {
+    await logoutSession(rawToken);
+  }
+
+  res
+    .clearCookie(REFRESH_COOKIE_NAME, baseCookieOptions())
+    .status(200)
+    .json(new ApiResponse(200, null, "Logged out successfully"));
+};
+
 const getCurrentUser = (req, res) => {
   res.status(200).json(new ApiResponse(200, req.user, "Current user"));
 };
 
-export { signup, login, refresh, getCurrentUser };
+export { signup, login, refresh, logout, getCurrentUser };

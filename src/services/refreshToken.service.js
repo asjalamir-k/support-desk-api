@@ -32,6 +32,7 @@ const rotateRefreshToken = async (rawToken) => {
     const result = await client.query(
       `SELECT id, user_id AS "userId", family_id AS "familyId",
               revoked_at IS NOT NULL AS "isRevoked",
+              replaced_by IS NOT NULL AS "wasRotated",
               expires_at <= now() AS "isExpired"
        FROM refresh_tokens
        WHERE token_hash = $1
@@ -42,6 +43,10 @@ const rotateRefreshToken = async (rawToken) => {
 
     if (!stored) {
       throw new ApiError(401, "Invalid refresh token");
+    }
+
+    if (stored.isRevoked && !stored.wasRotated) {
+      throw new ApiError(401, "Refresh token has been revoked");
     }
 
     if (stored.isRevoked) {
@@ -87,4 +92,16 @@ const rotateRefreshToken = async (rawToken) => {
   return rotated;
 };
 
-export { createRefreshToken, rotateRefreshToken };
+const revokeRefreshTokenFamily = async (rawToken) => {
+  await pool.query(
+    `UPDATE refresh_tokens
+     SET revoked_at = now()
+     WHERE family_id = (
+       SELECT family_id FROM refresh_tokens WHERE token_hash = $1
+     )
+     AND revoked_at IS NULL`,
+    [hashToken(rawToken)]
+  );
+};
+
+export { createRefreshToken, rotateRefreshToken, revokeRefreshTokenFamily };

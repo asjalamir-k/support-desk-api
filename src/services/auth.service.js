@@ -6,6 +6,7 @@ import { generateAccessToken } from "./token.service.js";
 import {
   createRefreshToken,
   rotateRefreshToken,
+  revokeRefreshTokenFamily,
 } from "./refreshToken.service.js";
 
 const DUMMY_PASSWORD_HASH = await bcrypt.hash(
@@ -77,4 +78,8 @@ const refreshSession = async (rawToken) => {
   return { accessToken: generateAccessToken(userId), refreshToken };
 };
 
-export { registerUser, loginUser, refreshSession };
+const logoutSession = async (rawToken) => {
+  await revokeRefreshTokenFamily(rawToken);
+};
+
+export { registerUser, loginUser, refreshSession, logoutSession };
